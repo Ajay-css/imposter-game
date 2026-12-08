@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>IMPOSTER — Party Game</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+        :root {
+            --bg: #080914;
+            --panel: rgba(22, 24, 46, .78);
+            --line: rgba(160, 155, 255, .18);
+            --purple: #9b70ff;
+            --blue: #45c8ff;
+            --muted: #9b9bb7;
+            --text: #f6f4ff;
+            --green: #52e0a0;
+            --red: #ff6486
+        }
+
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            color: var(--text);
+            font-family: 'DM Sans', sans-serif;
+            background: radial-gradient(ellipse at 15% 5%, #252052 0, transparent 38%), radial-gradient(ellipse at 90% 30%, #102c4a 0, transparent 34%), var(--bg);
+            overflow-x: hidden
+        }
+
+        body:before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            opacity: .15;
+            background-image: linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px);
+            background-size: 42px 42px;
+            mask-image: linear-gradient(to bottom, #000, transparent)
+        }
+
+        button,
+        input,
+        select,
+        textarea {
+            font: inherit
+        }
+
+        button {
+            border: 0;
+            cursor: pointer;
+            color: white;
+            font-weight: 700;
+            transition: .2s
+        }
+
+        button:disabled {
+            opacity: .4;
+            cursor: not-allowed
+        }
+
+        .wrap {
+            width: min(1050px, calc(100% - 32px));
+            margin: auto;
+            padding: 24px 0 60px
+        }
+
+        .top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 42px
+        }
+
+        .logo {
+            font: 800 24px 'Space Grotesk';
+            letter-spacing: 3px
+        }
+
+        .logo span {
+            color: var(--purple)
+        }
+
+        .status {
+            font-size: 12px;
+            color: var(--muted);
+            display: flex;
+            align-items: center;
+            gap: 8px
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--green);
+            box-shadow: 0 0 12px currentColor
+        }
+
+        .hero {
+            text-align: center;
+            padding: 35px 0 30px
+        }
+
+        .eyebrow {
+            color: var(--blue);
+            font-size: 12px;
+            letter-spacing: 3px;
+            font-weight: 800
+        }
+
+        .hero h1 {
+            font: 700 clamp(42px, 8vw, 78px)/1 'Space Grotesk';
+            margin: 16px 0;
+            background: linear-gradient(100deg, #fff 20%, #bba4ff 55%, #55d6ff);
+            color: transparent;
+            background-clip: text
+        }
+
+        .hero p {
+            color: var(--muted);
+            max-width: 570px;
+            margin: 0 auto 28px;
+            line-height: 1.7
+        }
+
+        .panel {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 22px;
+            padding: 24px;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 20px 70px #0005
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .field label {
+            font-size: 12px;
+            color: #c5c3df;
+            font-weight: 700;
+            letter-spacing: .5px
+        }
+
+        .field input,
+        .field select,
+        .field textarea {
+            width: 100%;
+            background: #0c0e20;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 13px 14px;
+            color: white;
+            outline: none
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--purple)
+        }
+
+        .btn {
+            padding: 13px 19px;
+            border-radius: 12px;
+            background: linear-gradient(110deg, #8758f6, #477bfa);
+            box-shadow: 0 8px 24px #7657ed40
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1)
+        }
+
+        .btn.secondary {
+            background: #222541;
+            border: 1px solid var(--line);
+            box-shadow: none
+        }
+
+        .btn.danger {
+            background: #53243b;
+            border: 1px solid #a44365;
+            box-shadow: none
+        }
+
+        .btn.small {
+            padding: 8px 11px;
+            font-size: 12px
+        }
+
+        .btn.full {
+            width: 100%
+        }
+
+        .muted {
+            color: var(--muted)
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap
+        }
+
+        .between {
+            justify-content: space-between
+        }
+
+        .center {
+            text-align: center
+        }
+
+        .section-title {
+            font: 700 23px 'Space Grotesk';
+            margin: 0 0 18px
+        }
+
+        .room-code {
+            font: 700 30px 'Space Grotesk';
+            letter-spacing: 5px;
+            color: #bda7ff
+        }
+
+        .players {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 10px;
+            margin: 18px 0
+        }
+
+        .player {
+            padding: 13px;
+            background: #111329;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            min-width: 0
+        }
+
+        .avatar {
+            width: 34px;
+            height: 34px;
+            border-radius: 11px;
+            background: linear-gradient(140deg, #8458ed, #35b9e9);
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            flex-shrink: 0
+        }
+
+        .player-name {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-weight: 700;
+            font-size: 13px
+        }
+
+        .player-meta {
+            font-size: 10px;
+            color: var(--muted)
+        }
+
+        .spacer {
+            flex: 1
+        }
+
+        .pill {
+            font-size: 10px;
+            padding: 5px 8px;
+            border-radius: 20px;
+            background: #272449;
+            color: #c6b5ff
+        }
+
+        .notice {
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            color: #c9c6e1;
+            background: #12142a;
+            font-size: 13px;
+            line-height: 1.5;
+            margin: 12px 0
+        }
+
+        .toast {
+            position: fixed;
+            z-index: 10;
+            bottom: 20px;
+            left: 50%;
+            transform: translate(-50%, 30px);
+            opacity: 0;
+            background: #252743;
+            border: 1px solid var(--line);
+            padding: 12px 18px;
+            border-radius: 12px;
+            transition: .25s;
+            pointer-events: none;
+            max-width: 90vw
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translate(-50%, 0)
+        }
+
+        .timer {
+            font: 700 42px 'Space Grotesk';
+            color: var(--blue)
+        }
+
+        .word {
+            font: 800 clamp(30px, 7vw, 52px) 'Space Grotesk';
+            color: #fff;
+            letter-spacing: 1px;
+            margin: 18px 0
+        }
+
+        .role {
+            font-size: 12px;
+            letter-spacing: 3px;
+            color: var(--blue);
+            font-weight: 800
+        }
+
+        .clue {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 11px 13px;
+            border-bottom: 1px solid var(--line);
+            font-size: 13px
+        }
+
+        .clue:last-child {
+            border: 0
+        }
+
+        .vote-option {
+            padding: 14px;
+            border: 1px solid var(--line);
+            border-radius: 13px;
+            background: #111329;
+            text-align: left;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 8px 0
+        }
+
+        .vote-option.selected {
+            border-color: var(--purple);
+            background: #282047
+        }
+
+        .progress {
+            height: 7px;
+            background: #252641;
+            border-radius: 20px;
+            overflow: hidden
+        }
+
+        .progress>i {
+            display: block;
+            height: 100%;
+            background: linear-gradient(90deg, var(--purple), var(--blue));
+            width: 0;
+            transition: .3s
+        }
+
+        .result-card {
+            padding: 15px;
+            border-radius: 13px;
+            background: #111329;
+            border: 1px solid var(--line);
+            margin: 8px 0
+        }
+
+        .smalltext {
+            font-size: 12px;
+            color: var(--muted);
+            line-height: 1.5
+        }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: #000a;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            z-index: 9
+        }
+
+        .modal .panel {
+            width: min(440px, 100%)
+        }
+
+        .confetti {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 8
+        }
+
+        .footer {
+            margin-top: 30px;
+            text-align: center;
+            color: #6f708d;
+            font-size: 11px;
+            line-height: 1.7
+        }
+
+        @media(max-width:650px) {
+            .wrap {
+                width: calc(100% - 22px);
+                padding-top: 16px
+            }
+
+            .top {
+                margin-bottom: 20px
+            }
+
+            .hero {
+                padding: 20px 0
+            }
+
+            .panel {
+                padding: 18px
+            }
+
+            .grid {
+                grid-template-columns: 1fr
+            }
+
+            .players {
+                grid-template-columns: repeat(2, minmax(0, 1fr))
+            }
+
+            .room-code {
+                font-size: 23px
+            }
+
+            .hero h1 {
+                font-size: 48px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="wrap">
+        <header class="top">
+            <div class="logo">IM<span>POSTER</span></div>
+            <div class="status"><i class="dot"></i><span id="netStatus">Not connected</span><button
+                    class="btn secondary small" id="soundBtn">Sound: On</button></div>
+        </header>
+        <main>
+            <section id="home">
+                <div class="hero">
+                    <div class="eyebrow">THE PARTY GAME OF BLUFFS</div>
+                    <h1>WHO'S THE<br>IMPOSTER?</h1>
+                    <p>One secret word. One or more imposters. Give clever clues, read the room, and catch the player
+                        who's faking it.</p>
+                </div>
+                <div class="grid">
+                    <div class="panel">
+                        <h2 class="section-title">Create a room</h2>
+                        <div class="field"><label>YOUR NICKNAME</label><input id="hostName" maxlength="18"
+                                placeholder="e.g. Alex"></div><button class="btn full" id="createBtn">Create room
+                            →</button>
+                    </div>
+                    <div class="panel">
+                        <h2 class="section-title">Join a room</h2>
+                        <div class="field"><label>YOUR NICKNAME</label><input id="joinName" maxlength="18"
+                                placeholder="e.g. Sam"></div>
+                        <div class="field"><label>ROOM CODE</label><input id="joinCode" maxlength="8"
+                                placeholder="e.g. K7Q2M9" style="text-transform:uppercase"></div><button
+                            class="btn secondary full" id="joinBtn">Join room →</button>
+                    </div>
+                </div>
+                <div class="footer">Up to 30 real players · Peer-to-peer networking · No account required</div>
+            </section>
+            <section id="lobby" class="hidden">
+                <div class="panel">
+                    <div class="row between">
+                        <div>
+                            <div class="eyebrow">ROOM LOBBY</div>
+                            <h2 class="section-title" style="margin:7px 0">Waiting for players</h2>
+                        </div><span class="pill" id="count">1/30 PLAYERS</span>
+                    </div>
+                    <div class="center" style="padding:14px">
+                        <div class="smalltext">SHARE THIS ROOM CODE</div>
+                        <div class="room-code" id="roomCode">------</div><button class="btn secondary small"
+                            id="copyCode">Copy code</button>
+                    </div>
+                    <div class="row between">
+                        <h3 class="section-title" style="font-size:17px;margin:8px 0">Players</h3><span
+                            class="smalltext" id="hostLabel">You are the host</span>
+                    </div>
+                    <div id="playerList" class="players"></div>
+                    <div id="hostSettings" class="grid">
+                        <div class="field"><label>IMPOSTERS</label><select id="imposterCount">
+                                <option>1</option>
+                                <option>2</option>
+                                <option>3</option>
+                                <option>4</option>
+                                <option>5</option>
+                            </select></div>
+                        <div class="field"><label>CATEGORY</label><select id="category">
+                                <option>Random category</option>
+                                <option>Animals</option>
+                                <option>Food</option>
+                                <option>Movies</option>
+                                <option>Technology</option>
+                                <option>Sports</option>
+                                <option>Countries</option>
+                                <option>Famous people</option>
+                                <option>Games</option>
+                                <option>Vehicles</option>
+                                <option>Everyday objects</option>
+                                <option>Malayalam words</option>
+                                <option>Tamil words</option>
+                            </select></div>
+                        <div class="field"><label>DISCUSSION TIMER (SECONDS)</label><select id="discussionTime">
+                                <option>60</option>
+                                <option selected>90</option>
+                                <option>120</option>
+                                <option>180</option>
+                            </select></div>
+                        <div class="field"><label>VOTING TIMER (SECONDS)</label><select id="votingTime">
+                                <option>30</option>
+                                <option selected>45</option>
+                                <option>60</option>
+                                <option>90</option>
+                            </select></div>
+                        <div class="field"><label>CLUE ROUNDS</label><select id="clueRounds">
+                                <option>1</option>
+                                <option selected>2</option>
+                                <option>3</option>
+                            </select></div>
+                        <div class="field"><label>IMPOSTER WORD GUESS</label><select id="guessEnabled">
+                                <option value="yes">Enabled</option>
+                                <option value="no">Disabled</option>
+                            </select></div>
+                    </div>
+                    <div class="notice" id="lobbyNotice">The host starts when everyone is ready. Each player needs a
+                        stable internet connection.</div>
+                    <div class="row"><button class="btn full" id="startBtn">Start game</button><button
+                            class="btn secondary" id="leaveBtn">Leave room</button></div>
+                </div>
+            </section>
+            <section id="game" class="hidden">
+                <div class="row between" style="margin-bottom:15px"><span class="pill" id="phasePill">SECRET
+                        ROLE</span><span class="smalltext" id="roundLabel"></span></div>
+                <div id="revealView" class="panel center">
+                    <div class="eyebrow">YOUR SECRET ROLE</div>
+                    <div id="roleTitle" class="role" style="margin-top:20px">PLAYER</div>
+                    <div id="secretWord" class="word">••••••</div>
+                    <p id="roleMessage" class="muted"></p><button class="btn secondary" id="hideWord">Hide word</button>
+                    <div class="notice">Keep your screen private. Do not show your role to other players.</div><button
+                        class="btn full" id="readyClues">I'm ready</button>
+                </div>
+                <div id="clueView" class="panel hidden">
+                    <div class="row between">
+                        <div>
+                            <div class="eyebrow">CLUE ROUND</div>
+                            <h2 class="section-title" style="margin:7px 0">Give your clue</h2>
+                        </div>
+                        <div class="timer" id="turnTimer">--</div>
+                    </div>
+                    <div class="notice" id="turnInfo"></div>
+                    <div id="clueHistory"></div>
+                    <div id="clueControls" class="hidden">
+                        <div class="field"><label>YOUR CLUE (SHORT AND SUBTLE)</label><input id="clueInput"
+                                maxlength="80" placeholder="Type a clue..."></div><button class="btn full"
+                            id="sendClue">Submit clue</button>
+                    </div>
+                    <div id="clueWait" class="notice hidden">Wait for your turn. Think of a subtle clue.</div>
+                </div>
+                <div id="discussionView" class="panel center hidden">
+                    <div class="eyebrow">DISCUSSION</div>
+                    <h2 class="section-title">Who seems suspicious?</h2>
+                    <div class="timer" id="discussionTimer">90</div>
+                    <p class="muted">Discuss your clues and decide who might be pretending.</p>
+                    <div id="discussionHost" class="hidden"><button class="btn full" id="beginVote">Start voting
+                            now</button></div>
+                </div>
+                <div id="votingView" class="panel hidden">
+                    <div class="row between">
+                        <div>
+                            <div class="eyebrow">CAST YOUR VOTE</div>
+                            <h2 class="section-title" style="margin:7px 0">Who is the imposter?</h2>
+                        </div>
+                        <div class="timer" id="voteTimer">45</div>
+                    </div>
+                    <div class="smalltext" id="voteProgress">0 votes submitted</div>
+                    <div class="progress" style="margin:12px 0 18px"><i id="voteBar"></i></div>
+                    <div id="voteOptions"></div>
+                    <div id="voteWait" class="notice hidden">Your vote is locked. Waiting for the others...</div>
+                </div>
+                <div id="resultsView" class="panel hidden">
+                    <div class="center">
+                        <div class="eyebrow">ROUND COMPLETE</div>
+                        <h2 class="section-title" id="winnerTitle">Results</h2>
+                        <div class="word" id="resultWord"></div>
+                        <p id="resultSummary" class="muted"></p>
+                    </div>
+                    <h3 class="section-title" style="font-size:17px">Roles & votes</h3>
+                    <div id="resultPlayers"></div>
+                    <div id="guessArea" class="hidden">
+                        <div class="notice">You were caught! Make one final guess at the secret word.</div>
+                        <div class="field"><input id="finalGuess" placeholder="Your final guess"></div><button
+                            class="btn full" id="submitGuess">Submit final guess</button>
+                    </div>
+                    <div id="guessResult" class="notice hidden"></div>
+                    <div id="hostNext" class="row hidden" style="margin-top:18px"><button class="btn full"
+                            id="nextRound">Play another round</button><button class="btn secondary full"
+                            id="backLobby">Back to lobby</button></div>
+                    <div id="clientNext" class="notice hidden">Waiting for the host to start the next round or return to
+                        the lobby.</div>
+                </div>
+            </section>
+        </main>
+        <div class="footer">IMPOSTER · A social deduction game. Be clever. Be suspicious.</div>
+    </div>
+    <div id="toast" class="toast"></div>
+    <div id="modal" class="modal hidden">
+        <div class="panel center">
+            <h2 id="modalTitle" class="section-title">Notice</h2>
+            <p id="modalText" class="muted"></p><button class="btn full" id="modalOk">Okay</button>
+        </div>
+    </div>
+    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <script>
+        'use strict';
+        const $ = id => document.getElementById(id);
+        const WORDS = {
+            "Animals": "Elephant,Tiger,Dolphin,Penguin,Giraffe,Kangaroo,Octopus,Butterfly,Crocodile,Peacock,Leopard,Panda,Shark,Eagle,Turtle".split(","),
+            "Food": "Pizza,Biryani,Dosa,Burger,Sushi,Chocolate,Popcorn,Idli,Pancake,Mango,Parotta,Pasta,Ice cream,Sandwich,Coconut".split(","),
+            "Movies": "Avatar,Titanic,Inception,Interstellar,Jaws,The Matrix,Gladiator,Jurassic Park,The Lion King,RRR,Drishyam,Baahubali".split(","),
+            "Technology": "Bluetooth,Keyboard,Satellite,Smartphone,Robot,Algorithm,Wi-Fi,Database,Drone,Headphones,Password,Virtual reality".split(","),
+            "Sports": "Football,Cricket,Tennis,Badminton,Swimming,Volleyball,Chess,Boxing,Basketball,Formula One,Hockey,Surfing".split(","),
+            "Countries": "India,Japan,Brazil,Canada,Australia,Iceland,Egypt,Italy,France,Nepal,Thailand,Kenya".split(","),
+            "Famous people": "Albert Einstein,Virat Kohli,Taylor Swift,APJ Abdul Kalam,Lionel Messi,Marie Curie,Shah Rukh Khan,Usain Bolt".split(","),
+            "Games": "Minecraft,Chess,Among Us,Valorant,Super Mario,Cricket,Fortnite,Subway Surfers,Monopoly,Tetris".split(","),
+            "Vehicles": "Helicopter,Submarine,Motorcycle,Tractor,Ambulance,Spaceship,Scooter,Train,Hot air balloon,Electric car".split(","),
+            "Everyday objects": "Umbrella,Mirror,Toothbrush,Backpack,Clock,Water bottle,Scissors,Pillow,Remote control,Wallet".split(","),
+            "Malayalam words": ["മഴ", "സ്നേഹം", "കടൽ", "പൂവ്", "വീട്", "മരം", "ചന്ദ്രൻ", "പുഴ", "മല", "പുസ്തകം", "കാറ്റ്", "മീൻ"],
+            "Tamil words": ["மழை", "காதல்", "கடல்", "மலர்", "வீடு", "மரம்", "நிலா", "ஆறு", "மலை", "புத்தகம்", "காற்று", "மீன்"]
+        };
+        const state = { peer: null, host: false, hostId: null, room: null, myId: null, name: '', players: [], conns: new Map(), clientConn: null, roles: {}, word: null, phase: 'lobby', round: 1, settings: null, clues: [], turnIndex: 0, clueCycle: 0, votes: {}, voted: false, timers: {}, seen: new Set(), sound: true, guessing: false };
+        function toast(s) { $('toast').textContent = s; $('toast').classList.add('show'); setTimeout(() => $('toast').classList.remove('show'), 2600) }
+        function modal(t, m) { $('modalTitle').textContent = t; $('modalText').textContent = m; $('modal').classList.remove('hidden') }
+        $('modalOk').onclick = () => $('modal').classList.add('hidden');
+        function show(id) { ['home', 'lobby', 'game'].forEach(x => $(x).classList.toggle('hidden', x !== id)) }
+        function beep(freq = 520, d = .08) { if (!state.sound) return; try { let c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain(); o.frequency.value = freq; g.gain.value = .04; o.connect(g); g.connect(c.destination); o.start(); g.gain.exponentialRampToValueAtTime(.001, c.currentTime + d); o.stop(c.currentTime + d) } catch (e) { } }
+        $('soundBtn').onclick = () => { state.sound = !state.sound; $('soundBtn').textContent = 'Sound: ' + (state.sound ? 'On' : 'Off') };
+        function rand(n) { return Math.floor(Math.random() * n) }
+        function code() { return Math.random().toString(36).slice(2, 8).toUpperCase() }
+        function safeName(n) { return String(n || '').trim().replace(/[<>]/g, '').slice(0, 18) }
+        function setNet(s) { $('netStatus').textContent = s }
+        function msg(type, data = {}) { return { type, data, mid: Math.random().toString(36).slice(2) + Date.now() } }
+        function send(conn, type, data) { if (conn && conn.open) try { conn.send(msg(type, data)) } catch (e) { } }
+        function broadcast(type, data, except) { for (const [id, c] of state.conns) if (id !== except) send(c, type, data) }
+        function publicPlayers() { return state.players.map(p => ({ id: p.id, name: p.name, host: p.host, connected: p.connected })) }
+        function syncLobby() { renderPlayers(); broadcast('LOBBY', { players: publicPlayers(), settings: state.settings }) }
+        function renderPlayers() {
+            $('count').textContent = state.players.length + '/30 PLAYERS'; $('playerList').innerHTML = '';
+            state.players.forEach(p => { let d = document.createElement('div'); d.className = 'player'; let a = document.createElement('div'); a.className = 'avatar'; a.textContent = p.name[0]?.toUpperCase() || '?'; let info = document.createElement('div'); info.style.minWidth = '0'; let nm = document.createElement('div'); nm.className = 'player-name'; nm.textContent = p.name + (p.host ? ' 👑' : ''); let meta = document.createElement('div'); meta.className = 'player-meta'; meta.textContent = p.connected ? '● Connected' : '○ Reconnecting'; info.append(nm, meta); d.append(a, info); if (state.host && !p.host) { let kick = document.createElement('button'); kick.className = 'btn danger small'; kick.textContent = '×'; kick.title = 'Kick player'; kick.onclick = () => kickPlayer(p.id); d.append(kick) } $('playerList').append(d) });
+            $('startBtn').disabled = !state.host || state.players.length < 3 || Number($('imposterCount').value) >= state.players.length;
+        }
+        function setSettings() { return { imposters: Number($('imposterCount').value), category: $('category').value, discussion: Number($('discussionTime').value), voting: Number($('votingTime').value), clueRounds: Number($('clueRounds').value), guess: $('guessEnabled').value === 'yes' } }
+        function peerOptions() { return { debug: 1, config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:global.stun.twilio.com:3478' }] } } }
+        async function createRoom() {
+            let name = safeName($('hostName').value); if (!name) return modal('Nickname required', 'Enter a nickname before creating a room.');
+            $('createBtn').disabled = true; state.host = true; state.name = name; state.room = code(); state.myId = 'host-' + state.room.toLowerCase(); state.hostId = state.myId; state.players = [{ id: state.myId, name, host: true, connected: true }]; state.settings = setSettings();
+            state.peer = new Peer(state.hostId, peerOptions());
+            state.peer.on('open', () => { setNet('Hosting · Connected'); $('roomCode').textContent = state.room; $('hostSettings').classList.remove('hidden'); $('hostLabel').textContent = 'You are the host'; $('lobbyNotice').textContent = 'Share the room code. Players connect directly to your device.'; show('lobby'); renderPlayers(); toast('Room created') });
+            state.peer.on('connection', c => { c.on('open', () => { if (state.players.length >= 30) { send(c, 'ERROR', { message: 'Room is full' }); c.close(); return } c.on('data', m => handleHostMessage(c, m)); c.on('close', () => removeConnection(c.peer)); c.on('error', () => removeConnection(c.peer)); }); });
+            state.peer.on('error', e => { setNet('Connection error'); modal('Could not create room', e.type === 'unavailable-id' ? 'That room code is already in use. Please try again.' : e.message || e.type); state.host = false; $('createBtn').disabled = false });
+        }
+        function joinRoom() {
+            let name = safeName($('joinName').value), room = $('joinCode').value.trim().toUpperCase(); if (!name || !room) return modal('Missing details', 'Enter your nickname and the room code.');
+            if (!/^[A-Z0-9]{6}$/.test(room)) return modal('Invalid room code', 'Room codes contain six letters or numbers.');
+            $('joinBtn').disabled = true; state.host = false; state.name = name; state.room = room; state.hostId = 'host-' + room.toLowerCase(); state.peer = new Peer(undefined, peerOptions());
+            state.peer.on('open', id => { state.myId = id; setNet('Connecting…'); let c = state.peer.connect(state.hostId, { reliable: true, serialization: 'json' }); state.clientConn = c; let opened = false; c.on('open', () => { opened = true; send(c, 'JOIN', { name }); setNet('Connected to host') }); c.on('data', m => handleClientMessage(m)); c.on('close', () => { setNet('Host disconnected'); modal('Connection lost', 'The host connection closed. The room cannot continue without its host.') }); c.on('error', e => modal('Connection error', e.message)); setTimeout(() => { if (!opened) { modal('Could not join', 'No host responded. Check the code and make sure the host is online.'); $('joinBtn').disabled = false; state.peer.destroy() } }, 12000) });
+            state.peer.on('error', e => { modal('Network error', e.message || e.type); $('joinBtn').disabled = false });
+        }
+        function handleHostMessage(conn, m) {
+            if (!m || typeof m !== 'object' || !m.type || !m.mid) return; if (state.seen.has(m.mid)) return; state.seen.add(m.mid); if (state.seen.size > 3000) state.seen.clear();
+            let p = state.players.find(x => x.id === conn.peer); if (m.type === 'JOIN') {
+                let n = safeName(m.data?.name); if (!n || !n.length) return send(conn, 'ERROR', { message: 'Invalid nickname' });
+                if (state.players.length >= 30) return send(conn, 'ERROR', { message: 'Room is full' });
+                if (state.players.some(x => x.name.toLowerCase() === n.toLowerCase())) return send(conn, 'ERROR', { message: 'That nickname is already taken' });
+                if (state.players.some(x => x.id === conn.peer)) return;
+                state.conns.set(conn.peer, conn); state.players.push({ id: conn.peer, name: n, host: false, connected: true }); send(conn, 'WELCOME', { id: conn.peer, room: state.room, players: publicPlayers(), settings: state.settings, phase: state.phase }); broadcast('NOTICE', { text: n + ' joined the room' }); syncLobby(); toast(n + ' joined');
+            } else if (!p) return;
+            else if (m.type === 'CLUE' && state.phase === 'clues' && state.players[state.turnIndex]?.id === p.id) {
+                let clue = String(m.data?.clue || '').trim().slice(0, 80); if (!clue || state.clues.some(x => x.playerId === p.id && x.cycle === state.clueCycle)) return;
+                state.clues.push({ playerId: p.id, name: p.name, clue, cycle: state.clueCycle }); broadcast('CLUE_ADDED', { clue: state.clues[state.clues.length - 1] }); advanceTurn();
+            } else if (m.type === 'VOTE' && state.phase === 'voting') castVote(p.id, m.data?.target);
+            else if (m.type === 'GUESS' && state.phase === 'results' && state.roles[p.id] === 'imposter' && state.settings.guess) finalGuess(p.id, m.data?.guess);
+            else if (m.type === 'READY') { }
+        }
+        function handleClientMessage(m) {
+            if (!m || !m.type || !m.mid) return; if (m.type === 'ERROR') { modal('Unable to join', m.data?.message || 'Connection rejected'); return }
+            switch (m.type) {
+                case 'WELCOME': state.myId = m.data.id; state.players = m.data.players; state.settings = m.data.settings; state.host = false; show('lobby'); $('hostSettings').classList.add('hidden'); $('hostLabel').textContent = 'Host controls the game'; renderPlayers(); break;
+                case 'LOBBY': state.players = m.data.players; state.settings = m.data.settings; renderPlayers(); break;
+                case 'NOTICE': toast(m.data.text); break;
+                case 'START': state.players = m.data.players; state.round = m.data.round; state.settings = m.data.settings; state.roles[state.myId] = m.data.privateInfo.role; state.word = m.data.privateInfo.word || null; state.guessDone = false; showGamePhase('reveal', m.data.privateInfo); break;
+                case 'PHASE': applyPhase(m.data); break;
+                case 'CLUE_ADDED': addClue(m.data.clue); break;
+                case 'VOTE_PROGRESS': $('voteProgress').textContent = m.data.count + ' / ' + m.data.total + ' votes submitted'; $('voteBar').style.width = (m.data.count / m.data.total * 100) + '%'; break;
+                case 'RESULTS': renderResults(m.data); break;
+                case 'GUESS_RESULT': $('guessResult').textContent = m.data.message; $('guessResult').classList.remove('hidden'); $('guessArea').classList.add('hidden'); $('winnerTitle').textContent = m.data.winner; break;
+                case 'RETURN_LOBBY': state.phase = 'lobby'; show('lobby'); state.players = m.data.players; renderPlayers(); break;
+                case 'KICKED': modal('Removed from room', 'The host removed you from this room.'); disconnect(); show('home'); break;
+            }
+        }
+        function kickPlayer(id) { let c = state.conns.get(id); send(c, 'KICKED', {}); c?.close(); removeConnection(id) }
+        function removeConnection(id) { let p = state.players.find(x => x.id === id); if (!p) return; state.conns.delete(id); p.connected = false; broadcast('NOTICE', { text: p.name + ' disconnected' }); if (state.phase === 'lobby') { state.players = state.players.filter(x => x.id !== id); syncLobby() } else { if (state.phase === 'voting') checkVotes(); broadcast('LOBBY', { players: publicPlayers(), settings: state.settings }) } }
+        function disconnect() { Object.values(state.timers).forEach(clearInterval); state.peer?.destroy(); state.peer = null; state.conns.clear(); state.clientConn = null; state.players = []; state.phase = 'lobby'; $('createBtn').disabled = false; $('joinBtn').disabled = false; setNet('Not connected') }
+        function startGame() {
+            if (!state.host) return; if (state.players.length < 3) return modal('Need more players', 'At least three players are required.'); state.settings = setSettings(); if (state.settings.imposters >= state.players.length) return modal('Invalid settings', 'There must be fewer imposters than players.');
+            state.round = 1; beginRound();
+        }
+        function beginRound() {
+            state.players = state.players.filter(p => p.connected); if (state.players.length < 3) return modal('Not enough players', 'At least three connected players are needed.');
+            let pool = state.settings.category === 'Random category' ? Object.keys(WORDS).filter(x => x !== 'Malayalam words' && x !== 'Tamil words') : [state.settings.category];
+            let cat = pool[rand(pool.length)], list = WORDS[cat], word = list[rand(list.length)], ids = [...state.players.map(p => p.id)];
+            for (let i = ids.length - 1; i > 0; i--) { let j = rand(i + 1);[ids[i], ids[j]] = [ids[j], ids[i]] }
+            state.word = word; state.roles = {}; ids.forEach((id, i) => state.roles[id] = i < state.settings.imposters ? 'imposter' : 'player');
+            state.clues = []; state.votes = {}; state.voted = false; state.turnIndex = 0; state.clueCycle = 0; state.phase = 'reveal';
+            for (const p of state.players) { let privateInfo = { role: state.roles[p.id], word: state.roles[p.id] === 'player' ? word : null, category: cat }; if (p.host) showGamePhase('reveal', privateInfo); else send(state.conns.get(p.id), 'START', { players: publicPlayers(), round: state.round, settings: state.settings, privateInfo }) }
+            $('roundLabel').textContent = 'ROUND ' + state.round; broadcast('NOTICE', { text: 'The round has started' }); beep(660);
+        }
+        function showGamePhase(phase, privateInfo) { show('game'); state.phase = phase; $('roundLabel').textContent = 'ROUND ' + state.round; if (phase === 'reveal') { ['revealView'].forEach(x => $(x).classList.remove('hidden'));['clueView', 'discussionView', 'votingView', 'resultsView'].forEach(x => $(x).classList.add('hidden')); $('phasePill').textContent = 'SECRET ROLE'; $('roleTitle').textContent = privateInfo.role === 'imposter' ? 'YOU ARE THE IMPOSTER' : 'YOU ARE A PLAYER'; $('secretWord').textContent = privateInfo.word || '???'; $('roleMessage').textContent = privateInfo.role === 'imposter' ? 'Find the secret word without getting caught!' : 'Your category is ' + privateInfo.category + '. Give clues that prove you know the word.'; $('hideWord').textContent = 'Hide word'; $('secretWord').dataset.word = privateInfo.word || '???'; $('secretWord').dataset.hidden = 'false'; } }
+        $('hideWord').onclick = () => { let el = $('secretWord'); if (el.dataset.hidden === 'true') { el.textContent = el.dataset.word; el.dataset.hidden = 'false'; $('hideWord').textContent = 'Hide word' } else { el.textContent = '••••••••'; el.dataset.hidden = 'true'; $('hideWord').textContent = 'Reveal word' } };
+        $('readyClues').onclick = () => { if (state.host) startClues(); else send(state.clientConn, 'READY', {}) };
+        function startClues() { state.phase = 'clues'; state.turnIndex = 0; state.clueCycle = 0; state.clues = []; broadcast('PHASE', { phase: 'clues', turnIndex: 0, clueCycle: 0, clues: [] }); applyPhase({ phase: 'clues', turnIndex: 0, clueCycle: 0, clues: [] }) }
+        function applyPhase(d) {
+            state.phase = d.phase; if (d.phase === 'clues') { state.turnIndex = d.turnIndex; state.clueCycle = d.clueCycle; state.clues = d.clues || state.clues; show('game');['revealView', 'discussionView', 'votingView', 'resultsView'].forEach(x => $(x).classList.add('hidden')); $('clueView').classList.remove('hidden'); $('phasePill').textContent = 'CLUE ROUND'; renderClues(); let p = state.players[state.turnIndex]; $('turnInfo').textContent = 'It is ' + (p?.name || '—') + '’s turn to give a clue · Cycle ' + (state.clueCycle + 1) + ' of ' + state.settings.clueRounds; $('clueControls').classList.toggle('hidden', p?.id !== state.myId); $('clueWait').classList.toggle('hidden', p?.id === state.myId); if (state.host) startTurnClock(); else $('turnTimer').textContent = ''; }
+            else if (d.phase === 'discussion') { ['revealView', 'clueView', 'votingView', 'resultsView'].forEach(x => $(x).classList.add('hidden')); $('discussionView').classList.remove('hidden'); $('phasePill').textContent = 'DISCUSSION'; $('discussionHost').classList.toggle('hidden', !state.host); if (state.host) startCountdown('discussionTimer', state.settings.discussion, () => beginVoting()) }
+            else if (d.phase === 'voting') { ['revealView', 'clueView', 'discussionView', 'resultsView'].forEach(x => $(x).classList.add('hidden')); $('votingView').classList.remove('hidden'); $('phasePill').textContent = 'VOTING'; renderVoteOptions(); if (state.host) startCountdown('voteTimer', state.settings.voting, finishVoting) }
+        }
+        function renderClues() { $('clueHistory').innerHTML = ''; state.clues.forEach(c => { let d = document.createElement('div'); d.className = 'clue'; let a = document.createElement('b'); a.textContent = c.name; let b = document.createElement('span'); b.textContent = c.clue; d.append(a, b); $('clueHistory').append(d) }) }
+        function addClue(c) { if (!state.clues.some(x => x.playerId === c.playerId && x.cycle === c.cycle)) { state.clues.push(c); renderClues() } }
+        function startTurnClock() { clearInterval(state.timers.turn); let end = Date.now() + 30000; state.timers.turn = setInterval(() => { let n = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $('turnTimer').textContent = n; if (n <= 0) { clearInterval(state.timers.turn); if (state.host) advanceTurn() } }, 250) }
+        function advanceTurn() { clearInterval(state.timers.turn); if (state.turnIndex + 1 < state.players.length) { state.turnIndex++ } else if (state.clueCycle + 1 < state.settings.clueRounds) { state.clueCycle++; state.turnIndex = 0 } else { return beginDiscussion() } let d = { phase: 'clues', turnIndex: state.turnIndex, clueCycle: state.clueCycle, clues: state.clues }; broadcast('PHASE', d); applyPhase(d) }
+        $('sendClue').onclick = () => { let clue = $('clueInput').value.trim(); if (!clue) return toast('Enter a clue first'); if (state.host) { let p = state.players[state.turnIndex]; if (p?.id === state.myId) { state.clues.push({ playerId: state.myId, name: state.name, clue, cycle: state.clueCycle }); broadcast('CLUE_ADDED', { clue: state.clues[state.clues.length - 1] }); advanceTurn() } } else send(state.clientConn, 'CLUE', { clue }); $('clueInput').value = ''; $('clueControls').classList.add('hidden') };
+        function beginDiscussion() { clearInterval(state.timers.turn); state.phase = 'discussion'; let d = { phase: 'discussion' }; broadcast('PHASE', d); applyPhase(d) }
+        $('beginVote').onclick = () => beginVoting();
+        function beginVoting() { clearInterval(state.timers.discussion); state.phase = 'voting'; state.votes = {}; state.players.forEach(p => { }); state.voted = false; let d = { phase: 'voting' }; broadcast('PHASE', d); applyPhase(d); updateVoteProgress() }
+        function renderVoteOptions() { $('voteOptions').innerHTML = ''; $('voteWait').classList.add('hidden'); state.voted = false; state.players.filter(p => p.connected && p.id !== state.myId).forEach(p => { let b = document.createElement('button'); b.className = 'vote-option'; b.textContent = p.name; b.onclick = () => submitVote(p.id, b); $('voteOptions').append(b) }); if (state.players.filter(p => p.id !== state.myId && p.connected).length === 0) $('voteOptions').textContent = 'No eligible players'; }
+        function submitVote(id, button) { if (state.voted) return; state.voted = true; if (state.host) castVote(state.myId, id); else send(state.clientConn, 'VOTE', { target: id }); $('voteOptions').querySelectorAll('button').forEach(b => b.disabled = true); button?.classList.add('selected'); $('voteWait').classList.remove('hidden') }
+        function castVote(voter, target) { if (state.phase !== 'voting' || state.votes[voter]) return; let valid = state.players.find(p => p.id === target && p.connected); if (!valid || voter === target) return; state.votes[voter] = target; updateVoteProgress(); broadcast('VOTE_PROGRESS', { count: Object.keys(state.votes).length, total: state.players.filter(p => p.connected).length }); checkVotes() }
+        function updateVoteProgress() { let n = Object.keys(state.votes).length, total = state.players.filter(p => p.connected).length; $('voteProgress').textContent = n + ' / ' + total + ' votes submitted'; $('voteBar').style.width = (n / Math.max(1, total) * 100) + '%' }
+        function checkVotes() { let total = state.players.filter(p => p.connected).length; if (Object.keys(state.votes).length >= total && state.host) finishVoting() }
+        function startCountdown(id, seconds, done) { clearInterval(state.timers[id]); let end = Date.now() + seconds * 1000; state.timers[id] = setInterval(() => { let n = Math.max(0, Math.ceil((end - Date.now()) / 1000)); $(id).textContent = n; if (n <= 0) { clearInterval(state.timers[id]); done() } }, 250) }
+        function finishVoting() { clearInterval(state.timers.voteTimer); if (!state.host) return; let counts = {}; Object.values(state.votes).forEach(id => counts[id] = (counts[id] || 0) + 1); let max = Math.max(0, ...Object.values(counts)), top = Object.keys(counts).filter(id => counts[id] === max); let allImposters = state.players.filter(p => state.roles[p.id] === 'imposter').map(p => p.id); let caughtAll = allImposters.length > 0 && top.length === allImposters.length && top.every(id => allImposters.includes(id)); let result = { word: state.word, category: state.settings.category, roles: state.players.map(p => ({ id: p.id, name: p.name, role: state.roles[p.id], votes: counts[p.id] || 0, votedFor: state.votes[p.id] ? state.players.find(x => x.id === state.votes[p.id])?.name : 'No vote' })), ballots: state.players.map(p => ({ name: p.name, target: state.players.find(x => x.id === state.votes[p.id])?.name || 'No vote' })), caught: caughtAll, imposters: allImposters.map(id => state.players.find(p => p.id === id)?.name), guessPending: caughtAll && state.settings.guess }; state.phase = 'results'; state.lastResult = result; broadcast('RESULTS', result); renderResults(result) }
+        function renderResults(r) { state.phase = 'results';['revealView', 'clueView', 'discussionView', 'votingView'].forEach(x => $(x).classList.add('hidden')); $('resultsView').classList.remove('hidden'); $('phasePill').textContent = 'RESULTS'; $('resultWord').textContent = r.word; $('resultSummary').textContent = 'Imposter' + (r.imposters.length > 1 ? 's' : '') + ': ' + r.imposters.join(', '); $('winnerTitle').textContent = r.caught ? 'CIVILIANS CAUGHT THEM!' : 'THE IMPOSTER(S) WIN!'; $('resultPlayers').innerHTML = ''; r.roles.forEach(p => { let d = document.createElement('div'); d.className = 'result-card'; d.textContent = p.name + ' — ' + (p.role === 'imposter' ? 'IMPOSTER' : 'Player') + ' · ' + p.votes + ' vote(s) · voted for: ' + p.votedFor; $('resultPlayers').append(d) }); $('guessArea').classList.toggle('hidden', !(r.guessPending && state.roles[state.myId] === 'imposter')); $('hostNext').classList.toggle('hidden', !state.host); $('clientNext').classList.toggle('hidden', state.host); if (state.host && r.guessPending) { $('guessArea').classList.remove('hidden') } if (r.caught) beep(760); else beep(240) }
+        function finalGuess(id, guess) { if (state.guessDone) return; state.guessDone = true; let correct = String(guess || '').trim().toLowerCase() === state.word.toLowerCase(); let message = correct ? 'Correct guess! The imposter steals the win.' : 'Wrong guess. The players win!'; let winner = correct ? 'IMPOSTER WINS!' : 'PLAYERS WIN!'; broadcast('GUESS_RESULT', { message, winner }); $('guessResult').textContent = message; $('guessResult').classList.remove('hidden'); $('guessArea').classList.add('hidden'); $('winnerTitle').textContent = winner }
+        $('submitGuess').onclick = () => { let guess = $('finalGuess').value.trim(); if (!guess) return toast('Enter your guess'); if (state.host) finalGuess(state.myId, guess); else send(state.clientConn, 'GUESS', { guess }); $('guessArea').classList.add('hidden') };
+        $('nextRound').onclick = () => { state.round++; state.guessDone = false; beginRound() };
+        $('backLobby').onclick = () => { state.phase = 'lobby'; broadcast('RETURN_LOBBY', { players: publicPlayers() }); show('lobby'); renderPlayers() };
+        $('createBtn').onclick = createRoom; $('joinBtn').onclick = joinRoom;
+        $('copyCode').onclick = () => { navigator.clipboard?.writeText(state.room).then(() => toast('Room code copied')).catch(() => toast('Room code: ' + state.room)) };
+        $('startBtn').onclick = startGame;
+        $('leaveBtn').onclick = () => { if (state.host) { broadcast('NOTICE', { text: 'The host closed the room' }) } disconnect(); show('home') };
+        window.addEventListener('beforeunload', () => { if (state.host) broadcast('NOTICE', { text: 'Host disconnected' }) });
+    </script>
+</body>
+
+</html>
